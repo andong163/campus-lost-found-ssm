@@ -34,6 +34,24 @@
           <option value="COMPLETED">已完成</option>
         </select>
       </label>
+      <label>物品 ID
+        <input id="itemId" type="number" min="1" placeholder="可选">
+      </label>
+      <label>关键字
+        <input id="keyword" maxlength="100" placeholder="物品标题或申请人">
+      </label>
+      <label>提交时间从
+        <input id="from" type="datetime-local">
+      </label>
+      <label>提交时间到
+        <input id="to" type="datetime-local">
+      </label>
+      <label>排序
+        <select id="sort">
+          <option value="CREATED_DESC">提交时间降序</option>
+          <option value="CREATED_ASC">提交时间升序</option>
+        </select>
+      </label>
       <button type="submit">查询</button>
     </form>
   </section>
@@ -60,19 +78,37 @@
 (function () {
   const state = {page: 1, size: 10, total: 0};
 
-  async function load() {
-    YC.setMessage('message', '正在加载……');
+  function iso(value) {
+    if (!value) return '';
+    return value.length === 16 ? value + ':00' : value;
+  }
+
+  function filters() {
     const params = new URLSearchParams({
       page: String(state.page),
       size: String(state.size),
-      status: document.getElementById('status').value
+      status: document.getElementById('status').value,
+      itemId: document.getElementById('itemId').value.trim(),
+      keyword: document.getElementById('keyword').value.trim(),
+      from: iso(document.getElementById('from').value),
+      to: iso(document.getElementById('to').value),
+      sort: document.getElementById('sort').value
     });
+    Array.from(params.keys()).forEach(key => {
+      if (!params.get(key)) params.delete(key);
+    });
+    return params;
+  }
+
+  async function load() {
+    YC.setMessage('message', '正在加载……');
     try {
-      const data = await YC.request('/api/claims?' + params.toString());
+      const data = await YC.request('/api/claims?' + filters().toString());
       state.total = data.total;
       render(data.records || []);
       YC.setMessage('message', '');
     } catch (error) {
+      state.total = 0;
       render([]);
       YC.setMessage('message', YC.errorMessage(error), 'error');
     }

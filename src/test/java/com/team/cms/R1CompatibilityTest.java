@@ -174,7 +174,7 @@ public class R1CompatibilityTest {
             assertEquals(0,claims.countActiveByApplicant(3L,operator));
             assertEquals(0,claims.closePendingByItem(3L,"repeat"));
             assertEquals("CANCELLED",claims.selectById(request.getId()).getStatus());
-            assertEquals(1,claims.selectMine(new Page<>(1,10),operator,null).getTotal());
+            assertEquals(1,claims.selectMine(new Page<>(1,10),new com.team.cms.claim.dto.ClaimQuery(),operator).getTotal());
             return null;
         });
     }

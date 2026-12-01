@@ -107,14 +107,14 @@ public class ClaimServiceImpl implements ClaimService {
     public PageResult<ClaimView> mine(ClaimQuery query) {
         CurrentUser actor = CurrentUserContext.require();
         Page<ClaimView> page = new Page<>(query.getPage(), query.getSize());
-        return PageResult.from(claimRequestMapper.selectMine(page, actor.getId(), query.getStatus()));
+        return PageResult.from(claimRequestMapper.selectMine(page, query, actor.getId()));
     }
 
     @Override
     public PageResult<ClaimView> queue(ClaimQuery query) {
         requireClaimHandler(CurrentUserContext.require());
         Page<ClaimView> page = new Page<>(query.getPage(), query.getSize());
-        return PageResult.from(claimRequestMapper.selectQueue(page, query.getStatus(), query.getItemId()));
+        return PageResult.from(claimRequestMapper.selectQueue(page, query));
     }
 
     @Override

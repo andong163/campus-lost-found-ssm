@@ -24,6 +24,11 @@
       <if test="q.excludeAuthorId != null">
         AND a.author_id != #{q.excludeAuthorId}
       </if>
-    ORDER BY a.updated_at ASC, a.id ASC
+    <choose>
+      <when test="q.sort == 'UPDATED_DESC'">ORDER BY a.updated_at DESC, a.id DESC</when>
+      <when test="q.sort == 'EVENT_ASC'">ORDER BY a.event_time ASC, a.id ASC</when>
+      <when test="q.sort == 'EVENT_DESC'">ORDER BY a.event_time DESC, a.id DESC</when>
+      <otherwise>ORDER BY a.updated_at ASC, a.id ASC</otherwise>
+    </choose>
   </select>
 </mapper>

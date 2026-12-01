@@ -146,6 +146,14 @@ CREATE TABLE sys_operation_log (
   CONSTRAINT ck_log_result CHECK (result IN ('SUCCESS','FAILURE'))
 );
 
+CREATE INDEX idx_article_review_queue ON cms_article(status, deleted, updated_at, id);
+CREATE INDEX idx_review_article ON cms_review_record(article_id, created_at);
+CREATE INDEX idx_review_decision ON cms_review_record(decision, created_at, id);
+CREATE INDEX idx_claim_item ON cms_claim_request(article_id, status, created_at, id);
+CREATE INDEX idx_claim_status ON cms_claim_request(status, created_at, id);
+CREATE INDEX idx_log_module ON sys_operation_log(module, created_at, id);
+CREATE INDEX idx_log_action ON sys_operation_log(action, created_at, id);
+
 INSERT INTO sys_user(id, username, display_name) VALUES
   (1, 'author01', '张同学'),
   (2, 'applicant01', '李同学'),

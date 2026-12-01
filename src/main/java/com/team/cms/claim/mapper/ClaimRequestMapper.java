@@ -3,6 +3,7 @@ package com.team.cms.claim.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.team.cms.claim.dto.ClaimQuery;
 import com.team.cms.claim.dto.ClaimView;
 import com.team.cms.claim.entity.ClaimRequest;
 import java.time.LocalDateTime;
@@ -54,12 +55,11 @@ public interface ClaimRequestMapper extends BaseMapper<ClaimRequest> {
             @Param("reason") String reason);
 
     IPage<ClaimView> selectMine(Page<ClaimView> page,
-            @Param("applicantId") Long applicantId,
-            @Param("status") String status);
+            @Param("q") ClaimQuery query,
+            @Param("applicantId") Long applicantId);
 
     IPage<ClaimView> selectQueue(Page<ClaimView> page,
-            @Param("status") String status,
-            @Param("itemId") Long itemId);
+            @Param("q") ClaimQuery query);
 
     List<ClaimView> selectByItem(@Param("articleId") Long articleId);
 

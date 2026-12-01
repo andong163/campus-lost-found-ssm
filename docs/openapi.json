@@ -690,6 +690,14 @@
         } ],
         "x-permission" : "claim:handle",
         "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
+          }
+        }, {
           "name" : "itemId",
           "in" : "query",
           "required" : false,
@@ -697,6 +705,15 @@
             "type" : "integer",
             "format" : "int64",
             "minimum" : 1
+          }
+        }, {
+          "name" : "keyword",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 100
           }
         }, {
           "name" : "page",
@@ -718,12 +735,35 @@
             "maximum" : 100
           }
         }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(CREATED_ASC|CREATED_DESC)$"
+          }
+        }, {
           "name" : "status",
           "in" : "query",
           "required" : false,
           "schema" : {
             "type" : "string",
             "pattern" : "^(PENDING|APPROVED|REJECTED|CANCELLED|COMPLETED)?$"
+          }
+        }, {
+          "name" : "timeRangeValid",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
           }
         } ],
         "responses" : {
@@ -773,6 +813,14 @@
           "SessionCookie" : [ ]
         } ],
         "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
+          }
+        }, {
           "name" : "itemId",
           "in" : "query",
           "required" : false,
@@ -780,6 +828,15 @@
             "type" : "integer",
             "format" : "int64",
             "minimum" : 1
+          }
+        }, {
+          "name" : "keyword",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 100
           }
         }, {
           "name" : "page",
@@ -801,12 +858,35 @@
             "maximum" : 100
           }
         }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(CREATED_ASC|CREATED_DESC)$"
+          }
+        }, {
           "name" : "status",
           "in" : "query",
           "required" : false,
           "schema" : {
             "type" : "string",
             "pattern" : "^(PENDING|APPROVED|REJECTED|CANCELLED|COMPLETED)?$"
+          }
+        }, {
+          "name" : "timeRangeValid",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
           }
         } ],
         "responses" : {
@@ -2564,6 +2644,15 @@
             "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
           }
         }, {
+          "name" : "module",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 50
+          }
+        }, {
           "name" : "operatorId",
           "in" : "query",
           "required" : false,
@@ -3018,6 +3107,14 @@
             "format" : "int32",
             "minimum" : 1,
             "maximum" : 100
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(UPDATED_ASC|UPDATED_DESC|EVENT_ASC|EVENT_DESC)$"
           }
         } ],
         "responses" : {
@@ -4623,6 +4720,11 @@
             "type" : "string",
             "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
           },
+          "module" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 50
+          },
           "operatorId" : {
             "type" : "integer",
             "format" : "int64"
@@ -5140,10 +5242,19 @@
       "com_team_cms_claim_dto_ClaimQuery" : {
         "type" : "object",
         "properties" : {
+          "from" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
+          },
           "itemId" : {
             "type" : "integer",
             "format" : "int64",
             "minimum" : 1
+          },
+          "keyword" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 100
           },
           "page" : {
             "type" : "integer",
@@ -5156,9 +5267,20 @@
             "minimum" : 1,
             "maximum" : 100
           },
+          "sort" : {
+            "type" : "string",
+            "pattern" : "^(CREATED_ASC|CREATED_DESC)$"
+          },
           "status" : {
             "type" : "string",
             "pattern" : "^(PENDING|APPROVED|REJECTED|CANCELLED|COMPLETED)?$"
+          },
+          "timeRangeValid" : {
+            "type" : "boolean"
+          },
+          "to" : {
+            "type" : "string",
+            "description" : "本地 ISO 日期时间，Asia/Shanghai，例如 2026-10-29T12:00:00（不带时区偏移）"
           }
         }
       },
@@ -6025,6 +6147,10 @@
             "format" : "int32",
             "minimum" : 1,
             "maximum" : 100
+          },
+          "sort" : {
+            "type" : "string",
+            "pattern" : "^(UPDATED_ASC|UPDATED_DESC|EVENT_ASC|EVENT_DESC)$"
           }
         }
       },

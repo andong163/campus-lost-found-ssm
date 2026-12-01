@@ -64,6 +64,7 @@ public class AuditService implements AuditWriter {
         LambdaQueryWrapper<OperationLog> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(query.getOperatorId() != null, OperationLog::getOperatorId, query.getOperatorId())
             .like(StringUtils.hasText(query.getOperatorName()), OperationLog::getOperatorName, query.getOperatorName())
+            .eq(StringUtils.hasText(query.getModule()), OperationLog::getModule, query.getModule())
             .like(StringUtils.hasText(query.getAction()), OperationLog::getAction, query.getAction())
             .eq(StringUtils.hasText(query.getResult()), OperationLog::getResult, query.getResult())
             .ge(query.getFrom() != null, OperationLog::getCreatedAt, query.getFrom())

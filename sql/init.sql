@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS cms_article (
  KEY idx_article_author(author_id, deleted, id),
  FULLTEXT KEY idx_article_title(title),
  KEY idx_item_filter(deleted, status, item_type, resolution_status, event_time, id),
+ KEY idx_article_review_queue(status, deleted, updated_at, id),
  CONSTRAINT fk_article_author FOREIGN KEY(author_id) REFERENCES sys_user(id),
  CONSTRAINT fk_article_category FOREIGN KEY(category_id) REFERENCES cms_category(id),
  CONSTRAINT ck_article_status CHECK(status IN ('DRAFT','PENDING_REVIEW','APPROVED','PUBLISHED','REJECTED','OFFLINE')),
@@ -121,6 +122,7 @@ CREATE TABLE IF NOT EXISTS cms_review_record (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY idx_review_article(article_id, created_at),
  KEY idx_review_reviewer(reviewer_id),
+ KEY idx_review_decision(decision, created_at, id),
  CONSTRAINT fk_review_article FOREIGN KEY(article_id) REFERENCES cms_article(id),
  CONSTRAINT fk_review_user FOREIGN KEY(reviewer_id) REFERENCES sys_user(id),
  CONSTRAINT ck_review_decision CHECK(decision IN ('APPROVED','REJECTED'))
@@ -150,6 +152,7 @@ CREATE TABLE IF NOT EXISTS cms_claim_request (
  KEY idx_claim_item(article_id, status, created_at, id),
  KEY idx_claim_applicant(applicant_id, created_at, id),
  KEY idx_claim_reviewer(reviewer_id, status, created_at),
+ KEY idx_claim_status(status, created_at, id),
  CONSTRAINT fk_claim_article FOREIGN KEY(article_id) REFERENCES cms_article(id),
  CONSTRAINT fk_claim_applicant FOREIGN KEY(applicant_id) REFERENCES sys_user(id),
  CONSTRAINT fk_claim_reviewer FOREIGN KEY(reviewer_id) REFERENCES sys_user(id),
@@ -171,6 +174,8 @@ CREATE TABLE IF NOT EXISTS sys_operation_log (
  KEY idx_log_time(created_at, id),
  KEY idx_log_operator(operator_id, created_at),
  KEY idx_log_request(request_id),
+ KEY idx_log_module(module, created_at, id),
+ KEY idx_log_action(action, created_at, id),
  CONSTRAINT ck_log_result CHECK(result IN ('SUCCESS','FAILURE')),
  CONSTRAINT ck_log_elapsed CHECK(elapsed_ms >= 0)
 ) ENGINE=InnoDB;

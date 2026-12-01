@@ -32,6 +32,14 @@ public class AuditServiceTest extends AuditTestSupport {
         byAction.setAction("CLAIM");
         assertEquals(1L, auditService.query(byAction).getTotal());
 
+        OperationLogQuery byModule = new OperationLogQuery();
+        byModule.setModule("claim");
+        assertEquals(1L, auditService.query(byModule).getTotal());
+
+        OperationLogQuery byOperatorName = new OperationLogQuery();
+        byOperatorName.setOperatorName("张");
+        assertEquals(1L, auditService.query(byOperatorName).getTotal());
+
         OperationLogQuery byResult = new OperationLogQuery();
         byResult.setResult("FAILURE");
         PageResult<OperationLogView> failed = auditService.query(byResult);

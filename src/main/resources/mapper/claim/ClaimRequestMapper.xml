@@ -113,9 +113,20 @@
     JOIN cms_article a ON a.id = c.article_id
     JOIN sys_user u ON u.id = c.applicant_id
     LEFT JOIN sys_user rv ON rv.id = c.reviewer_id
-    WHERE c.applicant_id = #{applicantId}
-      <if test="status != null and status != ''">AND c.status = #{status}</if>
-    ORDER BY c.created_at DESC, c.id DESC
+    <where>
+      AND c.applicant_id = #{applicantId}
+      <if test="q.status != null and q.status != ''">AND c.status = #{q.status}</if>
+      <if test="q.keyword != null and q.keyword != ''">
+        AND (a.title LIKE CONCAT('%', #{q.keyword}, '%')
+             OR c.claim_description LIKE CONCAT('%', #{q.keyword}, '%'))
+      </if>
+      <if test="q.from != null">AND c.created_at &gt;= #{q.from}</if>
+      <if test="q.to != null">AND c.created_at &lt;= #{q.to}</if>
+    </where>
+    <choose>
+      <when test="q.sort == 'CREATED_ASC'">ORDER BY c.created_at ASC, c.id ASC</when>
+      <otherwise>ORDER BY c.created_at DESC, c.id DESC</otherwise>
+    </choose>
   </select>
 
   <select id="selectQueue" resultType="com.team.cms.claim.dto.ClaimView">
@@ -125,10 +136,19 @@
     JOIN sys_user u ON u.id = c.applicant_id
     LEFT JOIN sys_user rv ON rv.id = c.reviewer_id
     <where>
-      <if test="status != null and status != ''">AND c.status = #{status}</if>
-      <if test="itemId != null">AND c.article_id = #{itemId}</if>
+      <if test="q.status != null and q.status != ''">AND c.status = #{q.status}</if>
+      <if test="q.itemId != null">AND c.article_id = #{q.itemId}</if>
+      <if test="q.keyword != null and q.keyword != ''">
+        AND (a.title LIKE CONCAT('%', #{q.keyword}, '%')
+             OR u.display_name LIKE CONCAT('%', #{q.keyword}, '%'))
+      </if>
+      <if test="q.from != null">AND c.created_at &gt;= #{q.from}</if>
+      <if test="q.to != null">AND c.created_at &lt;= #{q.to}</if>
     </where>
-    ORDER BY c.created_at DESC, c.id DESC
+    <choose>
+      <when test="q.sort == 'CREATED_ASC'">ORDER BY c.created_at ASC, c.id ASC</when>
+      <otherwise>ORDER BY c.created_at DESC, c.id DESC</otherwise>
+    </choose>
   </select>
 
   <select id="selectByItem" resultType="com.team.cms.claim.dto.ClaimView">

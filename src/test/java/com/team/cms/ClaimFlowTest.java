@@ -10,6 +10,7 @@ import com.team.cms.claim.dto.FoundContactView;
 import com.team.cms.common.api.PageResult;
 import com.team.cms.common.domain.ResolutionStatus;
 import com.team.cms.support.ReviewClaimTestSupport;
+import java.time.LocalDateTime;
 import org.junit.Test;
 import org.springframework.http.HttpStatus;
 
@@ -34,6 +35,36 @@ public class ClaimFlowTest extends ReviewClaimTestSupport {
         PageResult<ClaimView> mine = claimService.mine(new ClaimQuery());
         assertEquals(1L, mine.getTotal());
         assertEquals(view.getId(), mine.getRecords().get(0).getId());
+    }
+
+    @Test
+    public void mineAndQueueSupportKeywordTimeRangeAndSort() {
+        asApplicant();
+        ClaimView first = claimService.apply(1L, applyRequest());
+        ClaimView second = claimService.apply(6L, applyRequest());
+
+        ClaimQuery mineQuery = new ClaimQuery();
+        mineQuery.setSort("CREATED_ASC");
+        PageResult<ClaimView> mine = claimService.mine(mineQuery);
+        assertEquals(2L, mine.getTotal());
+        assertEquals(first.getId(), mine.getRecords().get(0).getId());
+
+        mineQuery.setKeyword("雨伞");
+        assertEquals(1L, claimService.mine(mineQuery).getTotal());
+
+        mineQuery = new ClaimQuery();
+        mineQuery.setFrom(LocalDateTime.now().plusDays(1));
+        assertEquals(0L, claimService.mine(mineQuery).getTotal());
+
+        asReviewer();
+        ClaimQuery queueQuery = new ClaimQuery();
+        queueQuery.setKeyword("李同学");
+        assertEquals(2L, claimService.queue(queueQuery).getTotal());
+
+        queueQuery.setItemId(6L);
+        PageResult<ClaimView> queue = claimService.queue(queueQuery);
+        assertEquals(1L, queue.getTotal());
+        assertEquals(second.getId(), queue.getRecords().get(0).getId());
     }
 
     @Test

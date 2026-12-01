@@ -34,6 +34,19 @@
           <option value="FOUND">招领</option>
         </select>
       </label>
+      <label>分类
+        <select id="categoryId">
+          <option value="">全部分类</option>
+        </select>
+      </label>
+      <label>排序
+        <select id="sort">
+          <option value="UPDATED_ASC">更新时间升序（先进先审）</option>
+          <option value="UPDATED_DESC">更新时间降序</option>
+          <option value="EVENT_ASC">发生时间升序</option>
+          <option value="EVENT_DESC">发生时间降序</option>
+        </select>
+      </label>
       <button type="submit">查询</button>
     </form>
   </section>
@@ -54,11 +67,70 @@
       <button type="button" id="next" class="secondary">下一页</button>
     </div>
   </section>
+
+  <section class="panel" id="historyPanel">
+    <h2>审核历史</h2>
+    <p class="meta">可查看全部审核记录，也可从待办行点击“记录”定位到该物品的审核历史。</p>
+    <form id="historyFilters" class="filters">
+      <label>物品 ID
+        <input id="historyArticleId" type="number" min="1" placeholder="可选">
+      </label>
+      <label>审核决定
+        <select id="historyDecision">
+          <option value="">全部</option>
+          <option value="APPROVED">通过</option>
+          <option value="REJECTED">驳回</option>
+        </select>
+      </label>
+      <button type="submit">查询</button>
+      <button type="button" id="historyReset" class="secondary">重置</button>
+    </form>
+    <table>
+      <thead>
+      <tr>
+        <th>记录 ID</th><th>物品 ID</th><th>审核人</th><th>决定</th>
+        <th>审核意见</th><th>物品版本</th><th>审核时间</th>
+      </tr>
+      </thead>
+      <tbody id="historyRows"></tbody>
+    </table>
+    <div class="pager">
+      <button type="button" id="historyPrev" class="secondary">上一页</button>
+      <span id="historyPageInfo"></span>
+      <button type="button" id="historyNext" class="secondary">下一页</button>
+    </div>
+  </section>
 </main>
 <script src="../yangcheng/common.js"></script>
 <script>
 (function () {
   const state = {page: 1, size: 10, total: 0};
+  const historyState = {page: 1, size: 10, total: 0};
+
+  async function loadCategories() {
+    const select = document.getElementById('categoryId');
+    try {
+      const data = await YC.request('/api/public/categories');
+      flatten(data || []).forEach(option => {
+        const item = document.createElement('option');
+        item.value = String(option.id);
+        item.textContent = option.label;
+        select.appendChild(item);
+      });
+    } catch (error) {
+      // 分类下拉失败不阻塞待办列表，保留“全部分类”选项。
+    }
+  }
+
+  function flatten(nodes, depth, output) {
+    const result = output || [];
+    const level = depth || 0;
+    (nodes || []).forEach(node => {
+      result.push({id: node.id, label: '—'.repeat(level) + node.name});
+      flatten(node.children, level + 1, result);
+    });
+    return result;
+  }
 
   async function load() {
     YC.setMessage('message', '正在加载……');
@@ -66,7 +138,12 @@
       page: String(state.page),
       size: String(state.size),
       keyword: document.getElementById('keyword').value.trim(),
-      itemType: document.getElementById('itemType').value
+      itemType: document.getElementById('itemType').value,
+      categoryId: document.getElementById('categoryId').value,
+      sort: document.getElementById('sort').value
+    });
+    Array.from(params.keys()).forEach(key => {
+      if (!params.get(key)) params.delete(key);
     });
     try {
       const data = await YC.request('/api/reviews?' + params.toString());
@@ -74,6 +151,7 @@
       render(data.records || []);
       YC.setMessage('message', '');
     } catch (error) {
+      state.total = 0;
       render([]);
       YC.setMessage('message', YC.errorMessage(error), 'error');
     }
@@ -96,6 +174,7 @@
       actions.className = 'actions';
       actions.appendChild(YC.actionButton('通过', '', () => decide(item, 'APPROVED')));
       actions.appendChild(YC.actionButton('驳回', 'danger', () => decide(item, 'REJECTED')));
+      actions.appendChild(YC.actionButton('记录', 'secondary', () => showRecords(item)));
       tbody.appendChild(YC.row([
         item.id, item.title, item.itemType === 'LOST' ? '寻物' : '招领',
         item.categoryName, item.authorName, item.location,
@@ -118,11 +197,62 @@
         decision: decision,
         comment: comment.trim()
       });
-      YC.setMessage('message', '审核处理成功，正在刷新待办。', 'ok');
-      await load();
+      YC.setMessage('message', '审核处理成功，正在刷新待办与历史。', 'ok');
+      await Promise.all([load(), loadHistory()]);
     } catch (error) {
       YC.setMessage('message', YC.errorMessage(error), 'error');
     }
+  }
+
+  async function loadHistory() {
+    const params = new URLSearchParams({
+      page: String(historyState.page),
+      size: String(historyState.size),
+      articleId: document.getElementById('historyArticleId').value.trim(),
+      decision: document.getElementById('historyDecision').value
+    });
+    Array.from(params.keys()).forEach(key => {
+      if (!params.get(key)) params.delete(key);
+    });
+    try {
+      const data = await YC.request('/api/reviews/history?' + params.toString());
+      historyState.total = data.total;
+      renderHistory(data.records || []);
+    } catch (error) {
+      historyState.total = 0;
+      renderHistory([]);
+      YC.setMessage('message', YC.errorMessage(error), 'error');
+    }
+    renderHistoryPager();
+  }
+
+  function renderHistory(records) {
+    const tbody = document.getElementById('historyRows');
+    tbody.textContent = '';
+    if (!records.length) {
+      const tr = document.createElement('tr');
+      const td = YC.text('td', '暂无审核记录', 'empty');
+      td.colSpan = 7;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    records.forEach(record => {
+      const decisionCell = YC.text('td');
+      decisionCell.appendChild(YC.text('span', record.decision,
+        'status ' + (record.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED')));
+      tbody.appendChild(YC.row([
+        record.id, record.articleId, record.reviewerName, decisionCell,
+        record.comment || '—', record.articleVersion, YC.formatTime(record.createdAt)
+      ]));
+    });
+  }
+
+  function showRecords(item) {
+    document.getElementById('historyArticleId').value = String(item.id);
+    historyState.page = 1;
+    document.getElementById('historyPanel').scrollIntoView({behavior: 'smooth'});
+    loadHistory();
   }
 
   function renderPager() {
@@ -131,6 +261,14 @@
       '第 ' + state.page + ' / ' + pages + ' 页，共 ' + state.total + ' 条';
     document.getElementById('prev').disabled = state.page <= 1;
     document.getElementById('next').disabled = state.page >= pages;
+  }
+
+  function renderHistoryPager() {
+    const pages = Math.max(1, Math.ceil(historyState.total / historyState.size));
+    document.getElementById('historyPageInfo').textContent =
+      '第 ' + historyState.page + ' / ' + pages + ' 页，共 ' + historyState.total + ' 条';
+    document.getElementById('historyPrev').disabled = historyState.page <= 1;
+    document.getElementById('historyNext').disabled = historyState.page >= pages;
   }
 
   document.getElementById('filters').addEventListener('submit', event => {
@@ -144,8 +282,29 @@
   document.getElementById('next').addEventListener('click', () => {
     if (state.page * state.size < state.total) { state.page += 1; load(); }
   });
+  document.getElementById('historyFilters').addEventListener('submit', event => {
+    event.preventDefault();
+    historyState.page = 1;
+    loadHistory();
+  });
+  document.getElementById('historyReset').addEventListener('click', () => {
+    document.getElementById('historyFilters').reset();
+    historyState.page = 1;
+    loadHistory();
+  });
+  document.getElementById('historyPrev').addEventListener('click', () => {
+    if (historyState.page > 1) { historyState.page -= 1; loadHistory(); }
+  });
+  document.getElementById('historyNext').addEventListener('click', () => {
+    if (historyState.page * historyState.size < historyState.total) {
+      historyState.page += 1;
+      loadHistory();
+    }
+  });
 
+  loadCategories();
   load();
+  loadHistory();
 })();
 </script>
 </body>

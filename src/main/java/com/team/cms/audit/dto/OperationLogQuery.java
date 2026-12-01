@@ -17,6 +17,9 @@ public class OperationLogQuery extends PageQuery {
     @Size(max = 80, message = "动作名称过长")
     private String action;
 
+    @Size(max = 50, message = "模块名称过长")
+    private String module;
+
     @Pattern(regexp = "^(SUCCESS|FAILURE)?$", message = "结果只能是 SUCCESS 或 FAILURE")
     private String result;
 
@@ -37,6 +40,8 @@ public class OperationLogQuery extends PageQuery {
     public void setOperatorName(String operatorName) { this.operatorName = operatorName; }
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }
+    public String getModule() { return module; }
+    public void setModule(String module) { this.module = module; }
     public String getResult() { return result; }
     public void setResult(String result) { this.result = result; }
     public LocalDateTime getFrom() { return from; }

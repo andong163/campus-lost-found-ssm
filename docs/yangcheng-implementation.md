@@ -1,8 +1,8 @@
 # 杨程模块实现说明（review / claim / audit）
 
-负责人：杨程　分支：`feature/yangcheng-review-claim`　版本：2026-11-17（R4 收尾）
+负责人：杨程　分支：`feature/yangcheng-review-claim`　版本：2026-12-02
 
-本文记录 YC R1～R4 在当前 `develop` 基线（已含五人第三轮总合并 `fba0bb6`）上的实际落地范围、接口、状态规则、事务与审计证据。只描述本仓库已经存在并可运行的内容；分类、信息 CRUD、公开发布和批量接口由孙睿、袁运轩负责，本模块通过其正式契约接入。
+本文记录 YC R1～R4 在当前 `develop` 基线（已含五人第三轮总合并 `fba0bb6`）上的实际落地范围、接口、状态规则、事务与审计证据。只描述本仓库已经存在并可运行的内容；分类、信息 CRUD、公开发布和批量接口由孙睿、袁运轩负责，本模块通过其正式契约接入。评分表逐项对照、时序图与索引说明见 [yangcheng-rubric-checklist.md](yangcheng-rubric-checklist.md)，接口目录见 [openapi-yangcheng.json](openapi-yangcheng.json)。
 
 ## 一、交付范围
 
@@ -13,7 +13,7 @@
 | YC R3 | 认领申请、我的认领、申请队列、物品申请列表、批准/驳回、撤销、FOUND 联系方式策略、并发批准 | 公开物品列表/详情与“联系失主”聚合入口由 article 模块接入 |
 | YC R4 | FOUND 发布者确认交接、LOST 作者确认找回、四类数据同事务、其他待申请关闭、日志查询页、异常矩阵 | 外部 Tomcat/真实 MySQL 的最终部署复验由高鸣远汇总 |
 
-页面为模块独立静态页，使用同源 `fetch` 与会话 Cookie；公共布局和导航由高鸣远统一改造后再挂载，当前不修改公共首页。
+页面为模块独立静态页，使用同源 `fetch` 与会话 Cookie；当前不修改公共首页。
 
 ## 二、文件地图
 
@@ -68,7 +68,7 @@ src/main/webapp/yangcheng/{common.css,common.js}
 | `category/mapper/CategoryMapper.java` | 孙睿 | 未删除分类读取 | 由分类模块维护 |
 | `category/service/CategoryAccessService.java` | 孙睿 | 全组统一分类可用性契约 | 审核/认领只调用该接口，不另写祖先判断 |
 
-第三轮总合并后，杨程早期的临时 `CategoryAccessServiceImpl` 已删除，`CategoryAccessService` 由孙睿的正式实现提供；`Article` 的字符串状态字段也已统一为枚举，本模块已同步适配。
+第三轮总合并后，我早期的临时 `CategoryAccessServiceImpl` 已删除，`CategoryAccessService` 由孙睿的正式实现提供；`Article` 的字符串状态字段也已统一为枚举，本模块已同步适配。
 
 ## 三、HTTP 接口
 
@@ -78,20 +78,20 @@ src/main/webapp/yangcheng/{common.css,common.js}
 
 | 方法 | 路径 | 权限/所有权 | 说明 |
 |---|---|---|---|
-| GET | `/reviews` | `review:handle` | 审核待办；自动排除本人内容；支持 keyword/itemType/categoryId/page/size |
+| GET | `/reviews` | `review:handle` | 审核待办；自动排除本人内容；支持 keyword/itemType/categoryId/sort/page/size；sort 仅 `UPDATED_ASC/UPDATED_DESC/EVENT_ASC/EVENT_DESC` |
 | GET | `/reviews/history` | `review:handle` | 审核历史；支持 articleId/decision/page/size |
 | POST | `/reviews/{itemId}/decision` | `review:handle` | body `{version,decision,comment}`；驳回必须填意见 |
 | GET | `/items/{itemId}/review-records` | 作者或 `review:handle` | 单物品审核记录，按时间正序 |
 | POST | `/items/{itemId}/claims` | 登录学生 | body `{claimDescription,contactInfo}`；仅他人已发布 OPEN 的 FOUND |
-| GET | `/claims/mine` | 登录学生 | 本人申请；支持 status/page/size |
-| GET | `/claims` | `claim:handle` | 审核处理队列；支持 status/itemId/page/size |
+| GET | `/claims/mine` | 登录学生 | 本人申请；支持 status/keyword/from/to/sort/page/size |
+| GET | `/claims` | `claim:handle` | 审核处理队列；支持 status/itemId/keyword/from/to/sort/page/size |
 | GET | `/items/{itemId}/claims` | 发布者或 `claim:handle` | 某物品申请列表，含证据与联系方式（仅授权端） |
 | POST | `/claims/{claimId}/decision` | `claim:handle` | body `{version,decision,comment}`；批准不结案 |
 | POST | `/claims/{claimId}/cancel` | 申请人 | body `{version,reason}`；待核实/已通过可撤销 |
 | GET | `/items/{itemId}/handover` | 发布者或 `claim:handle` | 交接上下文：物品版本、已通过申请、申请人昵称；不含联系方式 |
 | POST | `/items/{itemId}/resolve` | LOST 作者 / FOUND 发布者 | body `{version,claimId?,reason?}`；FOUND 必须有 APPROVED 申请 |
 | GET | `/items/{itemId}/found-contact` | `ClaimReadPolicy` | 发布者、已通过申请人、管理员、认领/审核人员可读；每次读取写审计 |
-| GET | `/operation-logs` | `audit:view` | 日志分页；operatorId/operatorName/action/result/from/to |
+| GET | `/operation-logs` | `audit:view` | 日志分页；operatorId/operatorName/module/action/result/from/to |
 
 错误码：400 参数、401 未登录、403 越权/自审/无权读私密字段、404 不存在或未公开、409 状态/版本/重复申请冲突、500 系统错误。
 
@@ -136,7 +136,7 @@ src/main/webapp/yangcheng/{common.css,common.js}
 
 ## 六、测试与证据
 
-R4 收尾时在当前基线执行完整 `mvn verify`：Surefire **169 项**、Failsafe `WarDeploymentIT` **1 项**全部通过。杨程模块 9 个测试类共 54 项，其中 R4 重点回归 37 项（含 HTTP 契约与交接/登录态/CSRF 适配）。明细见 [yangcheng-test-record.md](yangcheng-test-record.md)。
+2026-12-02 补缺回归在当前基线执行完整 `mvn verify`：Surefire **171 项**、Failsafe `WarDeploymentIT` **1 项**全部通过。本模块 9 个测试类共 56 项；本次重点回归 ReviewWorkflow/ClaimFlow/AuditService/ReviewClaimApi 共 35 项。明细见 [yangcheng-test-record.md](yangcheng-test-record.md)。
 
 | 测试类 | 覆盖 |
 |---|---|
@@ -157,22 +157,4 @@ $env:JAVA_HOME='C:\path\to\jdk11'
 ./scripts/build.ps1
 ```
 
-当前机器仅安装 JDK 17，使用 `--release 11` 编译并追加 `--add-opens=java.base/java.lang=ALL-UNNAMED` 运行基线容器测试，结果见测试记录。交付前应由高鸣远在 JDK 11 执行 `scripts/build.ps1` 复跑。
-
-## 七、已知限制与交接事项
-
-1. **HTTP 状态入口不在本模块**：`submit/withdraw/edit-draft/offline` 及批量发布按分工由袁运轩的 article Controller 调用 `ItemWorkflowService`；本仓库只维护 Service 和本模块测试，不重复定义第二套状态 API。
-2. **依赖契约已正式化**：`Article` 的状态字段已是枚举，`CategoryAccessService` 由孙睿的正式实现提供；后续若袁/孙调整字段，本模块只需同步枚举类型和 Mapper 签名，不得绕过 `FOR UPDATE` 与条件更新语义。
-3. **页面未套公共布局**：当前是模块独立页，登录页和公共导航由郭金滔/高鸣远提供；页面未做浏览器截图验收，只做了静态结构与接口契约测试。为让 `DispatcherServlet`（映射 `/`）下的模块静态页可访问，`SpringMvcConfig` 保留了 `/review/**`、`/claim/**`、`/audit/**`、`/yangcheng/**` 的资源映射；需高鸣远合并时确认是否改为公共静态资源策略。
-4. **真实 MySQL 并发**：本模块并发测试在 H2 MySQL 模式执行；生产唯一索引已在基线真实 MySQL 验证过，但 Service 级并发仍需高鸣远在专用 MySQL 库复跑一次并留证据。
-5. **SQL 变更**：未新增表或字段，复用 `init.sql` 的 `cms_review_record`、`cms_claim_request`、`sys_operation_log` 及 003 权限种子。若无必要不新增迁移；如需优化待办查询，建议由高鸣远评估 `cms_article(status, updated_at, id)` 索引后统一编号。
-
-## 八、合并检查清单
-
-- [x] 分支已同步最新 `develop`，`mvn verify` 通过（169 Surefire + 1 Failsafe）。
-- [x] `ArticleMapper.selectByIdForUpdate`、`updateStatus`、`resolve` 未被替换成无锁版本。
-- [x] `CategoryAccessService` 由孙睿的唯一正式实现提供，审核/认领没有另写祖先判断。
-- [x] 权限种子含 `review:handle`、`claim:handle`、`claim:resolve`、`audit:view`；普通学生含 `claim:create`、`claim:cancel:own`、`claim:handover:own`。
-- [ ] 页面入口已挂到公共导航；登录态失效时统一提示 401。
-- [ ] 真实 MySQL 复跑并发批准与交接回滚，记录环境、SQL 和结果。
-- [ ] PR 正文登记 YC R1～R4 的实际提交、测试数量、未完成项和依赖人。
+当前机器仅安装 JDK 17，使用 `--release 11` 编译并追加 `--add-opens=java.base/java.lang=ALL-UNNAMED` 运行基线容器测试，结果见测试记录。

@@ -250,6 +250,16 @@ public class ReviewClaimApiTest {
             .session(session(reviewer()))).andReturn().getResponse().getStatus());
         assertEquals(200, mvc.perform(get("/api/operation-logs").param("result", "")
             .session(session(admin()))).andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(get("/api/reviews/history")
+            .session(session(reviewer()))).andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(get("/api/claims").param("keyword", "雨伞")
+            .param("sort", "CREATED_ASC").session(session(reviewer())))
+            .andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(get("/api/operation-logs").param("module", "claim")
+            .param("operatorName", "李").session(session(admin())))
+            .andReturn().getResponse().getStatus());
+        assertEquals(400, mvc.perform(get("/api/claims").param("sort", "created_at desc")
+            .session(session(reviewer()))).andReturn().getResponse().getStatus());
     }
 
     @Test

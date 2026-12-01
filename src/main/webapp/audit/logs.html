@@ -27,6 +27,16 @@
       <label>操作者 ID
         <input id="operatorId" type="number" min="1" placeholder="可选">
       </label>
+      <label>操作者名称
+        <input id="operatorName" maxlength="80" placeholder="模糊匹配">
+      </label>
+      <label>模块
+        <select id="module">
+          <option value="">全部</option>
+          <option value="review">内容审核</option>
+          <option value="claim">认领处理</option>
+        </select>
+      </label>
       <label>动作
         <input id="action" maxlength="80" placeholder="如 REVIEW_DECIDE">
       </label>
@@ -80,6 +90,8 @@
       page: String(state.page),
       size: String(state.size),
       operatorId: document.getElementById('operatorId').value.trim(),
+      operatorName: document.getElementById('operatorName').value.trim(),
+      module: document.getElementById('module').value,
       action: document.getElementById('action').value.trim(),
       result: document.getElementById('result').value,
       from: iso(document.getElementById('from').value),

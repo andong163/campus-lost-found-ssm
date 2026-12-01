@@ -1,10 +1,16 @@
 package com.team.cms;
 
+import com.team.cms.article.entity.Article;
+import com.team.cms.common.api.PageResult;
 import com.team.cms.common.domain.ArticleStatus;
+import com.team.cms.common.domain.ItemType;
 import com.team.cms.common.domain.ResolutionStatus;
 import com.team.cms.review.domain.ReviewDecision;
 import com.team.cms.review.dto.ReviewDecisionRequest;
+import com.team.cms.review.dto.ReviewTaskQuery;
+import com.team.cms.review.dto.ReviewTaskView;
 import com.team.cms.support.ReviewTestSupport;
+import java.time.LocalDateTime;
 import org.junit.Test;
 import org.springframework.http.HttpStatus;
 
@@ -100,6 +106,38 @@ public class ReviewWorkflowTest extends ReviewTestSupport {
         asApplicant();
         assertStatus(HttpStatus.FORBIDDEN,
             () -> itemWorkflowService.resolve(2L, article(2L).getVersion(), null));
+    }
+
+    @Test
+    public void pendingQueueSupportsCategoryFilterAndEventSort() {
+        asReviewer();
+        Article extra = new Article();
+        Article template = article(4L);
+        extra.setTitle("后发生的待审物品");
+        extra.setContent("用于验证待办按发生时间排序的完整内容。");
+        extra.setAuthorId(2L);
+        extra.setCategoryId(2L);
+        extra.setStatus(ArticleStatus.PENDING_REVIEW);
+        extra.setItemType(ItemType.FOUND);
+        extra.setEventTime(LocalDateTime.now().plusDays(1));
+        extra.setLocation("操场");
+        extra.setContactInfo("13900000002");
+        extra.setResolutionStatus(ResolutionStatus.OPEN);
+        articleMapper.insert(extra);
+
+        ReviewTaskQuery query = new ReviewTaskQuery();
+        query.setCategoryId(2L);
+        query.setSort("EVENT_DESC");
+        PageResult<ReviewTaskView> page = reviewService.pending(query);
+
+        assertEquals(2L, page.getTotal());
+        assertEquals(extra.getId(), page.getRecords().get(0).getId());
+        assertTrue(page.getRecords().get(0).getEventTime()
+            .isAfter(page.getRecords().get(1).getEventTime()));
+        assertEquals(template.getCategoryId(), page.getRecords().get(1).getCategoryId());
+
+        query.setCategoryId(5L);
+        assertEquals(0L, reviewService.pending(query).getTotal());
     }
 
     @Test

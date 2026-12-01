@@ -51,6 +51,15 @@
           <option value="COMPLETED">已完成</option>
         </select>
       </label>
+      <label>关键字
+        <input id="keyword" maxlength="100" placeholder="物品标题或说明">
+      </label>
+      <label>排序
+        <select id="sort">
+          <option value="CREATED_DESC">提交时间降序</option>
+          <option value="CREATED_ASC">提交时间升序</option>
+        </select>
+      </label>
       <button type="submit">查询</button>
     </form>
     <table>
@@ -78,7 +87,12 @@
     const params = new URLSearchParams({
       page: String(state.page),
       size: String(state.size),
-      status: document.getElementById('status').value
+      status: document.getElementById('status').value,
+      keyword: document.getElementById('keyword').value.trim(),
+      sort: document.getElementById('sort').value
+    });
+    Array.from(params.keys()).forEach(key => {
+      if (!params.get(key)) params.delete(key);
     });
     try {
       const data = await YC.request('/api/claims/mine?' + params.toString());
