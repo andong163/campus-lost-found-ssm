@@ -1,9 +1,8 @@
 # 身份模块操作说明（GJT R4）
 
 本文件是郭金滔第四轮交付的身份模块操作说明书，覆盖运行、初始化、权限模型、会话与 CSRF 约定、
-权限矩阵和排障步骤。配套材料：`docs/gjt-r4-test-record.md`（测试记录与问题修复过程）、
-`docs/gjt-r4-apifox-cases.json`（可导入 ApiFox 的接口用例）。
-页面使用说明见 `docs/gjt-r3-pages.md`。
+权限矩阵和排障步骤。配套材料为 [可导入 ApiFox 的接口用例](gjt-r4-apifox-cases.json) 和
+[当前结构化验收汇总](frontend-validation-2026-11-28.json)。旧版页面说明及个人阶段测试记录已移到项目外归档。
 
 ## 1 模块边界
 

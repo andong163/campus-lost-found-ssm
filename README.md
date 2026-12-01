@@ -4,16 +4,19 @@
 
 第四轮集成版本包含五人的身份权限复验、分类并发验证、实际交接与审计、信息端联系方式及结案历史，以及验收和部署材料。
 
-## 当前交付
+## 文档阅读入口
 
-- [2026-11-28 前端统一与项目复验](docs/frontend-unification-2026-11-28.md)：柔和灰蓝配色、统一导航与响应式布局，以及本轮实际检查结果。
-- [高鸣远第四轮说明](docs/gmy-r4.md) 和 [工程报告 PDF](docs/gmy-r4-report.pdf)
-- [高鸣远 11 月 8 日历史验收 JSON](docs/gmy-r4-verification.json)、[部署说明](docs/deployment-r4.md)、[评分点对照](docs/school-rubric-matrix.md)
-- [架构 E R 业务流程图](docs/diagrams/README.md)，包含可编辑源稿、SVG 和 PNG
-- [第三轮兼容验收](docs/r3-total-integration.md)、[需求](docs/requirements.md)、[五人分工](docs/team-iteration-plan.md)
-- [当前接口约定](docs/api-contracts-current.md) 与可导入 ApiFox 的 [OpenAPI](docs/openapi.json)，当前 68 个操作
+- 先看业务：[需求分析](docs/requirements.md)、[五人分工](docs/team-iteration-plan.md)。
+- 再看实现：[系统架构](docs/architecture.md)、[数据库设计](docs/database-schema.md)、[架构与 E-R 及流程图](docs/diagrams/README.md)。
+- 公共层讲解：[模块接入约定](docs/module-contracts.md)、[分类注入排查案例](docs/category-injection-troubleshooting.md)。
+- 接口与操作：[当前接口约定](docs/api-contracts-current.md)、[OpenAPI](docs/openapi.json)、[身份权限操作说明](docs/gjt-r4-identity-guide.md)、[交接演示步骤](docs/gmy-r4-demo.md)。
+- 运行与交付：[部署说明](docs/deployment-r4.md)、[数据库升级](docs/database-upgrade.md)、[集成验收与交付说明](docs/gmy-r4.md)。
+- 核对证据：[前端统一与复验](docs/frontend-unification-2026-11-28.md)、[综合修复记录](docs/post-r4-validation-2026-11-22.md)、[SQL 查询优化](docs/sr-r3-optimization.md)、[评分对照](docs/school-rubric-matrix.md)。
+- 过程与协作：[真实开发过程](docs/development-record.md)、[Git 协作](docs/git-workflow.md)、[工程自检](docs/engineering-checklist.md)。
 
-第四轮总合并的测试结果记录在 GitHub 总合并 PR。已有数据库按 `003` 至 `007` 顺序增量升级，具体步骤见[部署说明](docs/deployment-r4.md)。
+重复的旧轮次报告、验收快照和过期接口示例已移至项目外的 `项目文档归档/cms-ssm-2026-12-02`，保留原文与哈希，不再作为本项目当前阅读入口。运行、测试与打包所依赖的契约文件继续保留。
+
+已有数据库按迁移顺序升级，具体步骤见[部署说明](docs/deployment-r4.md)。
 
 ## 准备与运行
 
@@ -59,4 +62,4 @@ if (-not (Test-Path src/main/resources/jdbc-local.properties)) {
 
 成员只推送自己的 feature 分支，按既定轮次由高鸣远集成 develop。高鸣远第四轮新增的是验收和交付工程，已有业务仍归原负责人。禁止硬编码真实身份、绕过权限或把审核/核实直接等同于实际归还。代码与私密配置各自维护。
 
-课程项目评分采用 CMS 升级的 20 分口径；实验二 EMP 单独实验及个人 Word/PDF 报告按教师安排完成，不以校园项目自动代替。学校材料与人工审阅填写要求见评分对照文档。
+课程项目评分采用最新 CMS 升级的 100 分口径；实验二 EMP 单独实验及个人 Word/PDF 报告按教师安排完成，不以校园项目自动代替。学校材料与人工审阅填写要求见评分对照文档。

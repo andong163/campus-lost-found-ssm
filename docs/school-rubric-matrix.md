@@ -1,30 +1,30 @@
 # 课程项目评分要求与现有证据
 
-依据 2026-11-21 提供的《JAVA框架技术(一)》课程项目设计评分表核对。桌面版与之前下载版的文件哈希一致，课程项目总分为 20 分。本项目以校园失物招领信息作为 CMS 内容，使用传统 Spring、Spring MVC、MyBatis 和手动配置的 MyBatis-Plus。下表登记源码、验证证据和交付缺项，最终分数由教师评定。
+依据 2026-12-02 提供的《JAVA框架技术(一)》课程项目设计评分表核对，课程项目总分为 100 分。19 个考核点与原 20 分项目表相同，各项分值乘以 5。本项目以校园失物招领信息作为 CMS 内容，使用传统 Spring、Spring MVC、MyBatis 和手动配置的 MyBatis-Plus。下表登记源码、验证证据和交付缺项，最终分数由教师评定。
 
 ## 课程项目逐项核对
 
 | 考核点 | 分值 | 源码与现有证据 | 提交时需核对的材料 |
 | --- | ---: | --- | --- |
-| 需求分析 | 1 | requirements.md，登记、分类、审核、发布、检索、用户权限和日志场景 | 组员按实际分工讲清需求与业务流程 |
-| 数据库关联设计 | 1.5 | sql/init.sql、001～007 迁移，十表、外键、索引和认领唯一约束 | 报告解释用户、角色、权限、分类、内容、审核及日志之间的关联 |
-| 三类设计图 | 1 | diagrams 中的架构图、E-R 图和流程图，保留源稿 | 与当前十表和业务状态核对 |
-| 工程目录分层 | 0.5 | config、Controller、DTO、Service、Mapper 和 XML 分层 | 说明父子容器及各层职责 |
-| 用户权限管理 | 2 | auth，注册登录退出、角色分配、Spring AOP 权限、PermissionMatrixTest | 身份操作说明、ApiFox 用例和实际联调截图 |
-| 多级分类管理 | 1.5 | category，新增、编辑、排序、移动、启停、删除及内容引用校验 | 分类页面演示及 CategoryIntegration/R2/R3/R4 测试 |
-| 文章内容管理 | 1.5 | article、review，信息 CRUD、批量发布下架删除、分页、模糊检索及审核 | 按实际身份演示草稿、提审、审核、发布与公开检索 |
-| 基础运维 | 1 | RequestLogFilter、GlobalExceptionHandler、JSR303、AOP、操作审计和 CSRF | 保留 SQL、请求日志、错误响应和日志页面证据 |
-| 高级数据处理 | 1 | MP 分页、多条件与排序、批量事务、BaseEntity 逻辑删除和 AuditFieldHandler 自动填充 | 演示参数、数据库变更及结果 |
-| MP 高级特性 | 1 | PersistenceConfig 手动配置 MP，BaseMapper、LambdaQueryWrapper、分页插件、@Version 和 @TableLogic | 指出 CategoryServiceImpl.updateById 等实际调用位置 |
-| SQL 专项优化 | 1 | CategoryR3IntegrationTest 验证 20 条分类判定从 20 次查询降为 1 次，用户角色列表使用批量加载 | sr-r3-optimization.md、sr-r4-concurrency.md；现有执行计划为 H2 结果，MySQL 耗时和 EXPLAIN 仍需实测 |
-| RESTful 与联调 | 1 | OpenAPI 61 个路径、68 个操作，统一 code/message/data 和 HTTP 状态 | 将 openapi.json 导入 ApiFox，保存真实执行记录及响应截图 |
-| 编码规范 | 1 | 命名、注释、DTO 校验和公共业务方法；本次合并重复批量参数检查 | 每人逐行审阅本人负责的代码并记录实际修改 |
-| 工程化质量 | 1 | Controller 处理请求、Service 负责事务和规则、Mapper 负责 SQL；分类可用性查询复用已有实现 | 测试和打包工具位于 test/scripts，报告重点讲解业务主链路 |
-| 健壮稳定性 | 1 | 交接和批量回滚、旧版本、未登录、越权、分类停用、CSRF 和新旧库升级验证 | 保留成功及失败路径的实际结果 |
-| 合理辅助与人工主导 | 1 | Git 历史和真实调试过程可供整理 | 本人填写提示词摘要、人工判断及修正结论，说明自己的工作边界 |
-| 过程痕迹 | 1 | 分轮提交、集成修复和测试记录 | 归档实际交互记录与每人的修改痕迹 |
-| 结题报告 | 0.5 | 已有需求、架构、数据库、接口、部署、问题记录和阶段报告 | 汇总成概述、选型依据、需求分析、数据库设计、功能详解、重难点、解决方案和优化总结 |
-| 部署与交付 | 0.5 | Java 11、WAR、外部 Tomcat 9、初始化与升级 SQL、源码包和接口文件 | 使用对应最终提交的交付包并完成课堂演示 |
+| 需求分析 | 5 | requirements.md，登记、分类、审核、发布、检索、用户权限和日志场景 | 组员按实际分工讲清需求与业务流程 |
+| 数据库关联设计 | 7.5 | sql/init.sql、001～007 迁移，十表、外键、索引和认领唯一约束 | 报告解释用户、角色、权限、分类、内容、审核及日志之间的关联 |
+| 三类设计图 | 5 | diagrams 中的架构图、E-R 图和流程图，保留源稿 | 与当前十表和业务状态核对 |
+| 工程目录分层 | 2.5 | config、Controller、DTO、Service、Mapper 和 XML 分层 | 说明父子容器及各层职责 |
+| 用户权限管理 | 10 | auth，注册登录退出、角色分配、Spring AOP 权限、PermissionMatrixTest | 身份操作说明、ApiFox 用例和实际联调截图 |
+| 多级分类管理 | 7.5 | category，新增、编辑、排序、移动、启停、删除及内容引用校验 | 分类页面演示及 CategoryIntegration/R2/R3/R4 测试 |
+| 文章内容管理 | 7.5 | article、review，信息 CRUD、批量发布下架删除、分页、模糊检索及审核 | 按实际身份演示草稿、提审、审核、发布与公开检索 |
+| 基础运维 | 5 | RequestLogFilter、GlobalExceptionHandler、JSR303、AOP、操作审计和 CSRF | 保留 SQL、请求日志、错误响应和日志页面证据 |
+| 高级数据处理 | 5 | MP 分页、多条件与排序、批量事务、BaseEntity 逻辑删除和 AuditFieldHandler 自动填充 | 演示参数、数据库变更及结果 |
+| MP 高级特性 | 5 | PersistenceConfig 手动配置 MP，BaseMapper、LambdaQueryWrapper、分页插件、@Version 和 @TableLogic | 指出 CategoryServiceImpl.updateById 等实际调用位置 |
+| SQL 专项优化 | 5 | CategoryR3IntegrationTest 验证 20 条分类判定从 20 次查询降为 1 次，用户角色列表使用批量加载 | sr-r3-optimization.md、sr-r4-concurrency.md；现有执行计划为 H2 结果，MySQL 耗时和 EXPLAIN 仍需实测 |
+| RESTful 与联调 | 5 | OpenAPI 61 个路径、68 个操作，统一 code/message/data 和 HTTP 状态 | 将 openapi.json 导入 ApiFox，保存真实执行记录及响应截图 |
+| 编码规范 | 5 | 命名、注释、DTO 校验和公共业务方法；本次合并重复批量参数检查 | 每人逐行审阅本人负责的代码并记录实际修改 |
+| 工程化质量 | 5 | Controller 处理请求、Service 负责事务和规则、Mapper 负责 SQL；分类可用性查询复用已有实现 | 测试和打包工具位于 test/scripts，报告重点讲解业务主链路 |
+| 健壮稳定性 | 5 | 交接和批量回滚、旧版本、未登录、越权、分类停用、CSRF 和新旧库升级验证 | 保留成功及失败路径的实际结果 |
+| 合理辅助与人工主导 | 5 | Git 历史和真实调试过程可供整理 | 本人填写提示词摘要、人工判断及修正结论，说明自己的工作边界 |
+| 过程痕迹 | 5 | 分轮提交、集成修复和测试记录 | 归档实际交互记录与每人的修改痕迹 |
+| 结题报告 | 2.5 | 已有需求、架构、数据库、接口、部署、问题记录和阶段报告 | 汇总成概述、选型依据、需求分析、数据库设计、功能详解、重难点、解决方案和优化总结 |
+| 部署与交付 | 2.5 | Java 11、WAR、外部 Tomcat 9、初始化与升级 SQL、源码包和接口文件 | 使用对应最终提交的交付包并完成课堂演示 |
 
 ## 实验报告材料核对
 
@@ -43,6 +43,6 @@ engineering-checklist.md 是工程自检记录。双师课堂要求的听课笔�
 
 ## 选题与提交范围
 
-当前代码对应 20 分评分表中的 SSM 升级 CMS 课程项目。实验指导书中的实验二原题为 EMP 员工管理 MIS；若教师还要求单独提交该实验，应另行提供对应 EMP 的源码和报告。校园失物招领项目的交付材料应标明 CMS 课程项目。
+当前代码对应 100 分课程项目评分表中的 SSM 升级 CMS 课程项目。实验指导书中的实验二原题为 EMP 员工管理 MIS；若教师还要求单独提交该实验，应另行提供对应 EMP 的源码和报告。校园失物招领项目的交付材料应标明 CMS 课程项目。
 
 指导书允许 Log4j/SLF4J 或 Logback，本项目使用 SLF4J/Logback。SQL 日志、JUnit、ApiFox 和个人审阅记录需要分别保留真实证据。
