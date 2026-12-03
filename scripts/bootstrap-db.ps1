@@ -1,4 +1,4 @@
-param([string]$JavaHome)
+﻿param([string]$JavaHome)
 . "$PSScriptRoot/common.ps1"
 $jdk = Resolve-CmsJava $JavaHome
 Invoke-CmsMaven $jdk @('-DskipTests', 'test-compile')

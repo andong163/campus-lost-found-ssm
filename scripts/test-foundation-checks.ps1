@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $fixtureBase = [IO.Path]::GetFullPath((Join-Path $repositoryRoot '.local/foundation-guard-tests'))

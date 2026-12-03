@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $node = (Get-Command node.exe -ErrorAction Stop).Source
 $testFiles = Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'src/test/js') -Filter '*.test.cjs' |

@@ -1,4 +1,4 @@
-param([string]$TomcatHome, [string]$JavaHome, [ValidateRange(1024,65535)][int]$Port = 8098, [switch]$SkipBuild)
+﻿param([string]$TomcatHome, [string]$JavaHome, [ValidateRange(1024,65535)][int]$Port = 8098, [switch]$SkipBuild)
 . "$PSScriptRoot/common.ps1"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $jdk=Resolve-CmsJava $JavaHome

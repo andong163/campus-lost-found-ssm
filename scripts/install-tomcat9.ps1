@@ -1,4 +1,4 @@
-param([string]$Version = '9.0.123')
+﻿param([string]$Version = '9.0.123')
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^9\.0\.\d+$') { throw '只能安装传统 SSM 使用的 Tomcat 9.0.x。' }
 $repository = Split-Path -Parent $PSScriptRoot

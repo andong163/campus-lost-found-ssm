@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$SourceOnly,
     [string]$WarPath,
     [string]$ReportPath

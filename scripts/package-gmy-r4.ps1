@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$VerificationPath, [string]$JavaHome, [string]$OutputDirectory)
+﻿param([Parameter(Mandatory=$true)][string]$VerificationPath, [string]$JavaHome, [string]$OutputDirectory)
 . "$PSScriptRoot/common.ps1"
 $jdk=Resolve-CmsJava $JavaHome
 Push-Location $script:CmsRoot

@@ -1,4 +1,4 @@
-param([string]$JavaHome, [ValidateRange(1024,65535)][int]$Port = 8080)
+﻿param([string]$JavaHome, [ValidateRange(1024,65535)][int]$Port = 8080)
 . "$PSScriptRoot/common.ps1"
 $jdk = Resolve-CmsJava $JavaHome
 Invoke-CmsMaven $jdk @('-DskipTests', 'package')
